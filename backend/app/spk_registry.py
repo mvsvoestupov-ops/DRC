@@ -52,15 +52,26 @@ def normalize_spk_name(value: str | None) -> str:
 
 def reconcile_spk_names_in_db(session: Session, *, commit: bool = True) -> int:
     """Приводит spk_name в БД к каноническому виду (регистр и пробелы)."""
-    updated = 0
-    for std in session.query(StandardRaw).filter(StandardRaw.spk_name.isnot(None)).all():
-        normalized = normalize_spk_name(std.spk_name)
-        if normalized != std.spk_name:
-            std.spk_name = normalized
-            updated += 1
-    if commit and updated:
+    rows = (
+        session.query(StandardRaw.id, StandardRaw.spk_name)
+        .filter(StandardRaw.spk_name.isnot(None))
+        .all()
+    )
+    pending: list[tuple[int, str]] = []
+    for standard_id, spk_name in rows:
+        normalized = normalize_spk_name(spk_name)
+        if normalized != spk_name:
+            pending.append((int(standard_id), normalized))
+    if not pending:
+        return 0
+    for standard_id, normalized in pending:
+        session.query(StandardRaw).filter(StandardRaw.id == standard_id).update(
+            {StandardRaw.spk_name: normalized},
+            synchronize_session=False,
+        )
+    if commit:
         session.commit()
-    return updated
+    return len(pending)
 
 
 def _find_header_row(rows: list[list[str]]) -> int:

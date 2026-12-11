@@ -76,68 +76,6 @@ function standardAreaCode(item: ProfStandardSearchItem): string | null {
 
 
 
-function matchesArea(item: ProfStandardSearchItem, areaCode: string): boolean {
-
-  if (!areaCode) return true;
-
-  return standardAreaCode(item) === areaCode.padStart(2, '0');
-
-}
-
-
-
-function filterStandardsLocal(
-
-  items: ProfStandardSearchItem[],
-
-  query: string,
-
-  areaCode: string,
-
-): ProfStandardSearchItem[] {
-
-  const q = query.trim().toLowerCase();
-
-  if (q.length < 2) return [];
-
-
-
-  return items
-
-    .filter((item) => {
-
-      if (!matchesArea(item, areaCode)) return false;
-
-      const haystack = [
-
-        item.name,
-
-        item.reg_number,
-
-        item.kind_activity,
-
-        item.purpose,
-
-        item.ps_code,
-
-      ]
-
-        .filter(Boolean)
-
-        .join(' ')
-
-        .toLowerCase();
-
-      return haystack.includes(q);
-
-    })
-
-    .slice(0, LIMIT);
-
-}
-
-
-
 function mergeSearchResults(
 
   primary: ProfStandardSearchItem[],
@@ -177,8 +115,6 @@ export function ProfStandardSearchPicker({ selectedId, selected, onSelect, selec
 
   const [results, setResults] = useState<ProfStandardSearchItem[]>([]);
 
-  const [allStandards, setAllStandards] = useState<ProfStandardSearchItem[]>([]);
-
   const [loading, setLoading] = useState(false);
 
   const [searchError, setSearchError] = useState('');
@@ -188,20 +124,6 @@ export function ProfStandardSearchPicker({ selectedId, selected, onSelect, selec
 
 
   const selectedStandard = selected;
-
-
-
-  useEffect(() => {
-
-    apiClient
-
-      .getStandards()
-
-      .then((data) => setAllStandards(Array.isArray(data) ? data : []))
-
-      .catch(() => setAllStandards([]));
-
-  }, []);
 
 
 
@@ -233,7 +155,7 @@ export function ProfStandardSearchPicker({ selectedId, selected, onSelect, selec
 
     timerRef.current = setTimeout(async () => {
 
-      const local = filterStandardsLocal(allStandards, q, areaCode);
+      const local: ProfStandardSearchItem[] = [];
 
       try {
 
@@ -273,7 +195,7 @@ export function ProfStandardSearchPicker({ selectedId, selected, onSelect, selec
 
     };
 
-  }, [searchQuery, areaCode, allStandards]);
+  }, [searchQuery, areaCode]);
 
 
 

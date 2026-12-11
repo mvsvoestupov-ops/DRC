@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Инструкция — разработка компетенции в Национальном реестре компетенций</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #14243f;
+      --muted: #5d6b80;
+      --line: #e4eaf2;
+      --blue: #2457d6;
+      --paper: #f4f7fb;
+      --green: #1f9d55;
+      --cyan: #0aa5d9;
+      --orange: #e07a2f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #8ea0b4;
+      color: var(--ink);
+      font-family: Manrope, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: #14243f;
+    }
+    .toolbar .hint {
+      color: rgba(255,255,255,.75);
+      font-size: 12px;
+      margin-right: auto;
+    }
+    .toolbar button {
+      font: inherit;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 24px auto;
+      padding: 16mm 16mm 14mm;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(0,0,0,.25);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 7mm;
+      padding-bottom: 4mm;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-logo {
+      width: 168px;
+      height: auto;
+      flex: 0 0 auto;
+      display: block;
+    }
+    .brand svg.mark { width: 46px; height: 33px; flex: 0 0 46px; }
+    .brand strong { display: block; font-size: 14px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    .kicker {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 3mm;
+    }
+    h1 {
+      font-family: Unbounded, Manrope, sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0 0 4mm;
+    }
+    .lead {
+      margin: 0 0 6mm;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    h2 {
+      font-family: Unbounded, Manrope, sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      margin: 9mm 0 3.5mm;
+      padding-top: 4mm;
+      border-top: 2px solid var(--blue);
+      page-break-before: always;
+    }
+    h2:first-of-type { page-break-before: auto; }
+    h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 5mm 0 2mm;
+    }
+    h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 3.5mm 0 1.5mm;
+    }
+    p { margin: 0 0 2.5mm; font-size: 13.5px; }
+    ol, ul { margin: 0 0 3.5mm; padding-left: 5.5mm; font-size: 13.5px; }
+    li { margin-bottom: 1.5mm; }
+    a { color: var(--blue); }
+    .note {
+      margin: 2.5mm 0 4mm;
+      padding: 3mm 3.5mm;
+      background: var(--paper);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .note strong { color: var(--ink); }
+    .roles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 2mm 0 3.5mm;
+    }
+    .role {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dce7ff;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .role.green { background: #e8f6ee; color: var(--green); }
+    .role.orange { background: #fff0e4; color: var(--orange); }
+    .role.gray { background: #eceff3; color: var(--muted); }
+    .role.cyan { background: #e7f8fd; color: #087a9e; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2mm 0 4mm;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 2mm 2.5mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--paper); font-weight: 700; }
+    .toc { margin: 0 0 6mm; }
+    .toc a { color: var(--blue); text-decoration: none; font-size: 13.5px; }
+    .toc li { margin-bottom: 1.2mm; }
+    .meta {
+      margin-top: 8mm;
+      color: var(--muted);
+      font-size: 11.5px;
+      border-top: 1px solid var(--line);
+      padding-top: 3mm;
+    }
+    .fig {
+      margin: 3mm 0 5mm;
+      page-break-inside: avoid;
+    }
+    .fig-cap {
+      display: block;
+      margin-top: 1.5mm;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .fig.shot img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 14px rgba(20, 36, 63, .1);
+    }
+    .figs-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+    }
+    .figs-2 .fig { margin: 0 0 4mm; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 2mm 0 4mm;
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+    }
+    .ui {
+      border: 1px solid #c9d4e4;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #eef2f7;
+      box-shadow: 0 4px 14px rgba(20, 36, 63, .08);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .ui-dialog {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #c9d4e4;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(20, 36, 63, .14);
+      overflow: hidden;
+    }
+    .ui-dialog-h {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 12px;
+      background: #f8fafc;
+    }
+    .ui-dialog-b { padding: 10px 12px; }
+    .ui-field { margin-bottom: 7px; }
+    .ui-label { display: block; margin-bottom: 2px; font-size: 10px; color: var(--muted); }
+    .ui-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #c9d4e4;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .ui-dialog-f {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 8px 12px 10px;
+      border-top: 1px solid var(--line);
+      background: #f8fafc;
+    }
+    .ui-btn {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .ui-btn.ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #c9d4e4;
+    }
+    @page {
+      size: A4;
+      margin: 14mm 14mm 18mm 14mm;
+      @bottom-center {
+        content: counter(page);
+        font-family: Manrope, "Segoe UI", sans-serif;
+        font-size: 10pt;
+        color: #5d6b80;
+      }
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar, .toolbar .hint { display: none !important; }
+      .page { width: auto; margin: 0; box-shadow: none; padding: 0; }
+      h2 { page-break-before: always; }
+      h2.first { page-break-before: auto; }
+      .fig { page-break-inside: avoid; }
+      a[href^="http"]::after { content: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <defs><linearGradient id="logo-g" x1="174" y1="1" x2="16" y2="126"><stop stop-color="#2467A9"/><stop offset="1" stop-color="#0E2943"/></linearGradient></defs>
+    <symbol id="logo" viewBox="0 0 175 127">
+      <path d="M172.331 22.5473L117.083 2.35063C116.187 2.05793 115.291 2.05793 114.395 2.64334L78.8572 25.767L4.49663 0.887108C3.30208 0.594403 2.10753 0.887108 1.51026 1.76522C0.614345 2.64334 0.614346 3.81415 0.912983 4.98497L29.2835 65.2822C29.5821 66.1603 30.478 66.7457 31.374 66.7457L49.8895 71.1363L19.4285 121.774C18.8312 122.945 18.8312 124.409 19.7271 125.287C20.3244 125.872 21.2203 126.165 21.8176 126.165C22.1162 126.165 22.7135 126.165 23.0121 125.872L107.526 84.6007C107.825 84.6007 107.825 84.308 108.124 84.308C108.124 84.308 108.124 84.308 108.422 84.0153C108.422 84.0153 108.422 84.0153 108.721 83.7226V83.4299C108.721 83.4299 108.721 83.4298 108.721 83.1371L143.363 22.5473L170.539 27.816C172.032 28.1087 173.525 27.2305 173.824 25.767C174.421 24.5962 173.525 22.84 172.331 22.5473Z" fill="url(#logo-g)"/>
+      <path d="M106.319 75.8209L86.0117 34.2568L123.043 46.8431L106.319 75.8209Z" fill="#0AA5D9"/>
+      <path d="M100.945 77.5829L38.5303 62.655L78.8462 33.0918L100.945 77.5829Z" fill="#0AA5D9"/>
+      <path d="M8.9502 8.50049L73.1571 29.8679L33.1398 59.7238L8.9502 8.50049Z" fill="#F6EEE7"/>
+      <path d="M55.541 72.8945L97.6487 82.8465L29.5596 116.215L55.541 72.8945Z" fill="#EB242C"/>
+      <path d="M139.468 18.1629L126.029 41.5793L86.0117 28.1149L116.473 8.21094L140.662 16.9921C140.065 17.2848 139.766 17.5775 139.468 18.1629Z" fill="#F6EEE7"/>
+    </symbol>
+  </svg>
+
+  <div class="toolbar">
+    <span class="hint">В окне печати отключите «Колонтитулы» (Headers and footers). Ориентация — книжная, поля — обычные.</span>
+    <button type="button" onclick="window.print()">Сохранить в PDF</button>
+  </div>
+
+  <article class="page">
+    <div class="brand">
+      <img class="brand-logo" src="instrukciya-screens/logo-ao-nk.png" alt="АО «Национальные Квалификации»"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <svg class="mark" viewBox="0 0 175 127" aria-label="АО «Национальные Квалификации»" style="display:none"><use href="#logo" width="175" height="127"/></svg>
+      <div>
+        <strong>Национальные квалификации</strong>
+        <small>АО «НК» · Национальный реестр компетенций</small>
+      </div>
+    </div>
+
+    <p class="kicker">Инструкция пользователя</p>
+    <h1>Разработка компетенции в цифровом конструкторе (шаги 1–10)</h1>
+    <p class="lead">
+      Документ задаёт единый порядок формирования паспорта компетенции в сервисе
+      <a href="https://drc.ao-nk.ru">https://drc.ao-nk.ru</a>:
+      от идентификации и нормативной привязки до оценочных средств, экспертизы,
+      международного сопоставления и итоговой выгрузки. Инструкция предназначена
+      для руководителей и участников рабочих групп, модераторов, экспертов,
+      методистов-международников и администраторов.
+    </p>
+
+    <h3 id="login">Вход в сервис</h3>
+    <p>Адрес информационной системы: <a href="https://drc.ao-nk.ru/" style="color:var(--blue);font-weight:700">https://drc.ao-nk.ru/</a></p>
+    <ol>
+      <li>Откройте ссылку в браузере.</li>
+      <li>В шапке нажмите <strong>«Войти»</strong> либо перейдите по адресу <a href="https://drc.ao-nk.ru/login">https://drc.ao-nk.ru/login</a>.</li>
+      <li>На странице <strong>«Вход в систему»</strong> укажите e-mail и пароль, затем нажмите <strong>«Войти»</strong>.</li>
+      <li>Если учётной записи нет — воспользуйтесь ссылкой <strong>«Зарегистрироваться»</strong>. На e-mail придёт письмо со ссылкой подтверждения; вход возможен только после перехода по ней.</li>
+      <li>При утрате пароля используйте <strong>«Забыли пароль?»</strong> на той же странице.</li>
+    </ol>
+    <div class="note">
+      <strong>Доступ.</strong> Открытый поиск утверждённых записей доступен без входа.
+      Предложить компетенцию, вести проекты и участвовать в экспертизе можно только после авторизации.
+      Роль в системе назначает администратор.
+    </div>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/00-home.png" alt="Главная страница Национального реестра компетенций">
+      <figcaption class="fig-cap">Рисунок 1. Главная страница сервиса — точка входа и переход к конструктору</figcaption>
+    </figure>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/00-login.png" alt="Страница входа в систему">
+      <figcaption class="fig-cap">Рисунок 2. Форма авторизации (/login)</figcaption>
+    </figure>
+
+    <h3 id="roles">Роли в сервисе</h3>
+    <p>Права определяются системной ролью учётной записи и ролью в рабочей группе конкретной компетенции.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Роль</th>
+          <th>Что делает</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Руководитель рабочей группы</strong></td>
+          <td>Создаёт паспорт, заполняет шаги 1–7, приглашает участников, направляет на экспертизу, удаляет черновик, выгружает DOCX на предпросмотре.</td>
+        </tr>
+        <tr>
+          <td><strong>Участник рабочей группы</strong></td>
+          <td>Совместно правит и сохраняет черновик на шагах 1–7. Не может направить компетенцию на экспертизу и удалить запись.</td>
+        </tr>
+        <tr>
+          <td><strong>Модератор</strong></td>
+          <td>Не разрабатывает паспорта. На шаге 8 назначает не менее трёх экспертов по заявке со статусом «на экспертизе».</td>
+        </tr>
+        <tr>
+          <td><strong>Эксперт</strong></td>
+          <td>На шаге 8 заполняет чек-лист на карточке компетенции: «Да»/«Нет», комментарии; утверждает, возвращает или отклоняет заявку.</td>
+        </tr>
+        <tr>
+          <td><strong>Методист-международник</strong></td>
+          <td>Ведёт и проверяет шаги 9, 9.1 и 9.2 после утверждения компетенции.</td>
+        </tr>
+        <tr>
+          <td><strong>Администратор</strong></td>
+          <td>Полный контур: роли пользователей, справочники, модерация, международное сопоставление, стратегическая сессия.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ol class="toc">
+      <li><a href="#login">Вход в сервис</a></li>
+      <li><a href="#roles">Роли в сервисе</a></li>
+      <li><a href="#before">До начала работы</a></li>
+      <li><a href="#s1">1. Общая информация</a></li>
+      <li><a href="#s2">2. Профстандарт и уровень квалификации</a></li>
+      <li><a href="#s3">3. Структура A / B / C</a></li>
+      <li><a href="#s4">4. Дескрипторы</a></li>
+      <li><a href="#s5">5. Привязка к дисциплинам</a></li>
+      <li><a href="#s6">6. Оценочные средства (ФОС)</a></li>
+      <li><a href="#s7">7. Материально-техническая база</a></li>
+      <li><a href="#s8">8. Валидация и экспертиза</a></li>
+      <li><a href="#s9">9. Международное сопоставление</a></li>
+      <li><a href="#s10">10. Предпросмотр и выгрузка</a></li>
+    </ol>
+
+    <div class="note">
+      <strong>Общая логика.</strong> Шаги 1–7 формируют согласованный черновик паспорта.
+      Шаг 8 — валидация и экспертиза. Шаги 9–10 открываются после утверждения
+      (статус «действующая» / «утверждена»). Конструктор:
+      <a href="https://drc.ao-nk.ru/new">https://drc.ao-nk.ru/new</a>
+      («Предложить компетенцию»).
+    </div>
+
+    <div class="chips">
+      <span class="chip">1 Общее</span>
+      <span class="chip">2 ПС</span>
+      <span class="chip">3 A/B/C</span>
+      <span class="chip">4 Дескр.</span>
+      <span class="chip">5 Дисц.</span>
+      <span class="chip">6 ФОС</span>
+      <span class="chip">7 МТО</span>
+      <span class="chip">8 Валидация</span>
+      <span class="chip">9 Сопост.</span>
+      <span class="chip">10 Предпросмотр</span>
+    </div>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/overview.png" alt="Схема семи шагов разработки до МТО">
+      <figcaption class="fig-cap">Рисунок 3. Последовательность разработки паспорта в конструкторе (фрагмент методики)</figcaption>
+    </figure>
+
+    <!-- ========== BEFORE ========== -->
+    <h2 id="before" class="first">До начала работы</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <ul>
+      <li>Подтвердите вход и наличие роли разработчика (руководитель или участник рабочей группы).</li>
+      <li>Определите вид компетенции (профессиональная / общепрофессиональная / универсальная) и целевой уровень квалификации по приказу Минтруда № 148н.</li>
+      <li>Черновик сохраняется на любом шаге; на экспертизу система принимает только заполненный паспорт.</li>
+      <li>Руководитель приглашает участников через блок «Рабочая группа» в конструкторе или на карточке компетенции.</li>
+    </ul>
+
+    <!-- ========== 1 ========== -->
+    <h2 id="s1">1. Общая информация о компетенции</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+      <span class="role gray">Модератор — только просмотр заявки</span>
+    </div>
+    <p>Шаг фиксирует идентификацию компетенции в реестре: наименование, содержательное описание, область профессиональной деятельности и образовательный контекст, в котором компетенция будет формироваться.</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step1.png" alt="Экран шага 1 — общая информация">
+      <figcaption class="fig-cap">Рисунок 4. Шаг 1 — форма общей информации о компетенции</figcaption>
+    </figure>
+
+    <h4>Что формируется</h4>
+    <ul>
+      <li>Название (до уточнения может совпадать с кодом RUS-PK-…).</li>
+      <li>Описание — краткая характеристика результата обучения / трудовой способности.</li>
+      <li>Область деятельности, вид образования, ФГОС или профессия рабочего/служащего, организация-разработчик, ориентир по трудоёмкости.</li>
+    </ul>
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>Откройте конструктор и заполните блок «Общая информация».</li>
+      <li>Выберите область профессиональной деятельности из справочника.</li>
+      <li>Укажите образовательный контур (ПО / СПО / ВО / ДПО и связанный ФГОС либо профессию) и сохраните черновик.</li>
+    </ol>
+    <div class="note"><strong>Методическое замечание.</strong> Название отражает трудовую способность, а не название учебной дисциплины.</div>
+
+    <!-- ========== 2 ========== -->
+    <h2 id="s2">2. Профессиональный стандарт, трудовые функции и уровень квалификации</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <p>Шаг обеспечивает нормативную привязку компетенции к профессиональному стандарту и уровню квалификации по приказу № 148н. В одном паспорте отбираются трудовые функции одного уровня.</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step2.png" alt="Экран шага 2 — профстандарт и трудовые функции">
+      <figcaption class="fig-cap">Рисунок 5. Шаг 2 — уровень 148н, профстандарт и отбор трудовых функций</figcaption>
+    </figure>
+
+    <h4>Что формируется</h4>
+    <ul>
+      <li>Уровень квалификации по шкале приказа Минтруда № 148н.</li>
+      <li>Профессиональный стандарт (для профессиональной компетенции) и набор трудовых функций одного уровня.</li>
+      <li>Подтверждение трудовых действий и знаний/умений, связанных с выбранными ТФ.</li>
+    </ul>
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>Укажите уровень квалификации и вид компетенции.</li>
+      <li>Добавьте профессиональный стандарт, отметьте трудовые функции одного уровня и подтвердите выбор.</li>
+      <li>При необходимости перераспределите знания и умения по трудовым действиям; сохраните шаг.</li>
+    </ol>
+    <div class="note"><strong>Методическое замечание.</strong> Для общепрофессиональных и универсальных компетенций связь с профстандартом может быть необязательной; уровень 148н сохраняет роль методической рамки.</div>
+
+    <!-- ========== 3 ========== -->
+    <h2 id="s3">3. Структура компетенции A / B / C</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <p>Компетенция представляется как система компонентов: <strong>A</strong> — знания, <strong>B</strong> — умения, <strong>C</strong> — практические навыки — без дублирования формулировок из разных трудовых функций.</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step3.png" alt="Экран шага 3 — структура A B C">
+      <figcaption class="fig-cap">Рисунок 6. Шаг 3 — компоненты знаний, умений и практических навыков</figcaption>
+    </figure>
+
+    <h4>Что формируется</h4>
+    <ul>
+      <li>Список знаний (A), необходимых для выполнения трудовых функций.</li>
+      <li>Список умений (B) как освоенных способов действия.</li>
+      <li>Список практических навыков (C); часть умений может быть перенесена в навыки.</li>
+    </ul>
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>Проверьте автоматически подобранные компоненты из выбранных ТФ.</li>
+      <li>Отредактируйте формулировки, устраните дубли, при необходимости перенесите элементы B→C.</li>
+      <li>Обеспечьте минимум одно знание и одно умение (иначе экспертиза недоступна).</li>
+    </ol>
+    <div class="note"><strong>Методическое замечание.</strong> Компонент — единица содержания компетенции, а не название темы учебного плана.</div>
+
+    <!-- ========== 4 ========== -->
+    <h2 id="s4">4. Дескрипторы уровней сформированности</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <p>Описываются ожидаемые проявления компонентов A/B/C на базовом, продвинутом и экспертном уровнях сформированности («уровень внутри уровня» относительно квалификации 148н).</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step4.png" alt="Экран шага 4 — матрица дескрипторов">
+      <figcaption class="fig-cap">Рисунок 7. Шаг 4 — дескрипторы A/B/C по уровням сформированности</figcaption>
+    </figure>
+
+    <h4>Что формируется</h4>
+    <ul>
+      <li>Девять текстовых дескрипторов (3 категории × 3 уровня), согласованных с уровнем квалификации паспорта.</li>
+      <li>Ясные критерии различия базового, продвинутого и экспертного проявления.</li>
+    </ul>
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>При необходимости подставьте типовые формулировки из матрицы уровней.</li>
+      <li>Заполните или уточните все ячейки матрицы.</li>
+      <li>Проверьте применимость экспертного уровня для выбранного образования (для части уровней СПО/бакалавриата он может не заполняться).</li>
+    </ol>
+    <div class="note"><strong>Методическое замечание.</strong> Дескриптор описывает наблюдаемое проявление, а не перечень тем лекций.</div>
+
+    <!-- ========== 5 ========== -->
+    <h2 id="s5">5. Привязка к дисциплинам, модулям и практикам</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <p>Каждый компонент A/B/C связывается с элементами образовательной программы; задаются экспертные оценки важности и объёма по 10-балльной шкале (основание для методики МОВК-ЗЕ).</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step5.png" alt="Экран шага 5 — привязка к дисциплинам">
+      <figcaption class="fig-cap">Рисунок 8. Шаг 5 — дисциплины, форма контроля, важность и объём</figcaption>
+    </figure>
+
+    <h4>Что формируется</h4>
+    <ul>
+      <li>Привязки компонентов к дисциплинам, модулям или практикам.</li>
+      <li>Формы контроля по каждой привязке.</li>
+      <li>Баллы важности и объёма — основание рекомендуемой трудоёмкости.</li>
+    </ul>
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>Для каждого компонента укажите одну или несколько образовательных единиц.</li>
+      <li>Выберите форму контроля и выставьте важность и объём по шкале 1–10.</li>
+      <li>Сверьтесь с методикой важности и объёма в разделе «Методология».</li>
+    </ol>
+
+    <!-- ========== 6 ========== -->
+    <h2 id="s6">6. Оценочные средства (ФОС)</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <p>
+      На каждом уровне сформированности (базовый / продвинутый / экспертный) собирается измеримый фонд оценочных средств.
+      Знания (A) закрываются тестами по принципу «одно знание — один тест».
+      Умения (B) и навыки (C) сначала компонуются в практические задания по дереву ТФ–ТД–У, затем заполняется содержание заданий.
+    </p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step6.png" alt="Схема шага 6 — теория и практика ФОС">
+      <figcaption class="fig-cap">Рисунок 9. Шаг 6 — сводка «Теория / Практика» и этапы заполнения ФОС</figcaption>
+    </figure>
+
+    <h4>Порядок работы</h4>
+    <ol>
+      <li><strong>Сводка уровня.</strong> Выберите уровень сформированности. Откройте карточку «Теория» или «Практика».</li>
+      <li><strong>Теория.</strong> На каждое знание автоматически создаётся тест. Заполните вкладки «Содержание» и «Критерии».</li>
+      <li><strong>Практика — компоновка.</strong> Создайте задания и отметьте в дереве только листья B и C. Завершение компоновки — при 100% охвата.</li>
+      <li><strong>Практика — содержание.</strong> После «Завершить компоновку» заполните наименование, формулировку, инструкцию, место выполнения и критерии.</li>
+      <li>Повторите для продвинутого и экспертного уровней.</li>
+    </ol>
+    <div class="note">
+      <strong>Методическое замечание.</strong> Подробные правила покрытия —
+      в материале <a href="https://drc.ao-nk.ru/methodology/fos">«Конструктор оценочных средств»</a>.
+    </div>
+
+    <!-- ========== 7 ========== -->
+    <h2 id="s7">7. Материально-техническая база</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+    </div>
+    <p>Описываются условия реализации компетенции: ресурсы для освоения знаний, отработки умений и практических навыков.</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/step7.png" alt="Экран шага 7 — МТО">
+      <figcaption class="fig-cap">Рисунок 10. Шаг 7 — ресурсы МТО по блокам A, B и C</figcaption>
+    </figure>
+
+    <h4>Что формируется</h4>
+    <ul>
+      <li>Перечни оборудования, ПО, учебных материалов и помещений.</li>
+      <li>Разделение ресурсов по блокам A, B и C (в каждом блоке — не менее одной содержательной позиции).</li>
+    </ul>
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>Заполните блоки МТО отдельно для знаний, умений и практических навыков.</li>
+      <li>Указывайте конкретные позиции, а не общие формулировки без уточнения.</li>
+      <li>Согласуйте МТО с оценочными средствами: если задание требует оборудования, оно отражается в ресурсах.</li>
+    </ol>
+    <div class="note">
+      <strong>Важно для руководителя.</strong> После заполнения шагов 1–7 руководитель направляет компетенцию на экспертизу кнопкой
+      <strong>«Направить на экспертизу»</strong>. Участник рабочей группы эту операцию выполнить не может.
+    </div>
+
+    <!-- ========== 8 ========== -->
+    <h2 id="s8">8. Валидация и экспертиза</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ — отправка</span>
+      <span class="role orange">Модератор — назначение экспертов</span>
+      <span class="role cyan">Эксперт — чек-лист</span>
+      <span class="role green">Участник РГ — просмотр статуса</span>
+    </div>
+    <p>
+      После отправки статус становится «на экспертизе». Дальнейшие шаги конструктора (9–10) недоступны до завершения экспертизы.
+      Модератор или администратор назначают не менее трёх экспертов. Эксперты работают по чек-листу на карточке компетенции.
+    </p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/drc-card.png" alt="Карточка компетенции в реестре">
+      <figcaption class="fig-cap">Рисунок 11. Карточка компетенции — контур просмотра и экспертизы</figcaption>
+    </figure>
+
+    <h4>Действия по ролям</h4>
+    <ul>
+      <li><strong>Руководитель:</strong> проверяет полноту паспорта и направляет на экспертизу; ожидает решение; при возврате дорабатывает черновик.</li>
+      <li><strong>Модератор:</strong> открывает «Модерацию» / уведомления, выбирает заявку, назначает ≥ 3 экспертов.</li>
+      <li><strong>Эксперт:</strong> в «Панели эксперта» по каждому критерию ставит «Да»/«Нет» (при «Нет» — обязательный комментарий); утверждает, возвращает или отклоняет.</li>
+    </ul>
+    <div class="note">
+      <strong>Результат шага.</strong> При утверждении компетенция получает статус действующей.
+      Открываются шаги 9 (сопоставление), 9.1 (Harmoni-BRICS), 9.2 и 10 (предпросмотр).
+    </div>
+
+    <!-- ========== 9 ========== -->
+    <h2 id="s9">9. Международное сопоставление</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+      <span class="role cyan">Методист-международник</span>
+      <span class="role gray">Доступно после утверждения</span>
+    </div>
+    <p>
+      Шаг оценивает возможность гармонизации паспорта с ESCO и EQF по методике ГАРМ-ESCO
+      (цепочка ОКЗ → ISCO → ESCO / EQF). Черновик может подготовить ИИ-агент по верифицированным кандидатам ESCO;
+      итог утверждает эксперт / методист.
+    </p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/drc-garm.png" alt="Методика международного сопоставления ГАРМ-ESCO">
+      <figcaption class="fig-cap">Рисунок 12. Методический контур шага 9 — ГАРМ-ESCO</figcaption>
+    </figure>
+
+    <h4>Как выполнить (шаг 9)</h4>
+    <ol>
+      <li>Откройте шаг «Сопоставление» у утверждённой компетенции.</li>
+      <li>Запросите черновик ИИ или пересчитайте эвристикой по паспорту.</li>
+      <li>Уточните занятие ESCO, уровни EQF/ISCED и таблицу покрытия навыков; сохраните результат.</li>
+    </ol>
+
+    <h3 id="s91">9.1. Harmoni-BRICS</h3>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+      <span class="role cyan">Методист-международник</span>
+    </div>
+    <p>Сопоставление паспорта с национальной рамкой квалификаций выбранной страны БРИКС+ через ISCO и EQF. ИИ готовит черновик; без отметки «Утверждено экспертом» результат считается черновиком ассистента.</p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/drc-brics.png" alt="Методика Harmoni-BRICS">
+      <figcaption class="fig-cap">Рисунок 13. Контур Harmoni-BRICS (шаг 9.1)</figcaption>
+    </figure>
+
+    <h3 id="s92">9.2. Международное сопоставление (мосты)</h3>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ</span>
+      <span class="role cyan">Методист-международник</span>
+      <span class="role">Администратор</span>
+    </div>
+    <p>
+      Связка паспорта с мостовыми соответствиями (контур 1–2–4–5) и локальным ESCO RDF.
+      Шаги 9 и 9.1 при этом не изменяются: 9.2 дополняет международный контур.
+    </p>
+
+    <!-- ========== 10 ========== -->
+    <h2 id="s10">10. Предпросмотр и выгрузка</h2>
+    <div class="roles">
+      <span class="role">Руководитель РГ</span>
+      <span class="role green">Участник РГ — просмотр</span>
+      <span class="role gray">Доступно для действующей компетенции</span>
+    </div>
+    <p>
+      Итоговая проверка заполненного паспорта, включая международное сопоставление.
+      Выгрузите документ паспорта в формате DOCX. Полная выгрузка доступна авторизованному пользователю;
+      без входа для утверждённой записи формируется публичная версия.
+    </p>
+
+    <figure class="fig shot">
+      <img src="instrukciya-screens/drc-steps.png" alt="Обзор шагов конструктора">
+      <figcaption class="fig-cap">Рисунок 14. Обзор маршрута разработки в конструкторе</figcaption>
+    </figure>
+
+    <h4>Как выполнить</h4>
+    <ol>
+      <li>Откройте шаг «Предпросмотр» и последовательно проверьте разделы паспорта.</li>
+      <li>При необходимости вернитесь к шагам 9 / 9.1 / 9.2 и уточните сопоставление.</li>
+      <li>Нажмите выгрузку DOCX и сохраните документ для рабочей группы и образовательной организации.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Сводная матрица доступа к шагам</strong>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Шаг</th>
+          <th>Рук. РГ</th>
+          <th>Участник</th>
+          <th>Модератор</th>
+          <th>Эксперт</th>
+          <th>Междунар.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1–7. Разработка</td><td>правка</td><td>правка</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>8. Отправка</td><td>да</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>8. Назначение</td><td>—</td><td>—</td><td>да</td><td>—</td><td>—</td></tr>
+        <tr><td>8. Чек-лист</td><td>статус</td><td>статус</td><td>просмотр</td><td>да</td><td>—</td></tr>
+        <tr><td>9 / 9.1 / 9.2</td><td>да*</td><td>да*</td><td>—</td><td>—</td><td>да*</td></tr>
+        <tr><td>10. Предпросмотр</td><td>да*</td><td>да*</td><td>—</td><td>—</td><td>да*</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted)">* После утверждения компетенции (статус «действующая»).</p>
+
+    <div class="meta">
+      АО «Национальные Квалификации» · Национальный реестр компетенций · https://drc.ao-nk.ru<br>
+      Методическая инструкция по разработке компетенции (шаги 1–10)
+    </div>
+  </article>
+</body>
+</html>

@@ -99,6 +99,36 @@ def smtp_settings() -> dict:
     }
 
 
+def fallback_smtp_settings(primary: dict) -> dict | None:
+    """Внутренний postfix, если внешний SMTP отверг получателя.
+
+    smtp.lite-host.in на часть внешних адресов (в том числе *.gov.ru)
+    отвечает 535 5.7.0 Unknown recipient уже на RCPT TO и письмо не ставит
+    в очередь. mail.ao-nk.site принимает конверт и доставляет сам.
+    """
+    if not _env_flag("SMTP_FALLBACK", True):
+        return None
+    host = (os.getenv("SMTP_FALLBACK_HOST") or "mail.ao-nk.site").strip()
+    port = int(os.getenv("SMTP_FALLBACK_PORT") or "25")
+    if host == primary["host"] and port == int(primary["port"]):
+        return None
+    use_ssl = port == 465 or _env_flag("SMTP_FALLBACK_SSL", False)
+    use_auth = _env_flag("SMTP_FALLBACK_AUTH", False)
+    return {
+        "host": host,
+        "port": port,
+        "user": (os.getenv("SMTP_FALLBACK_USER") or "").strip(),
+        "password": (os.getenv("SMTP_FALLBACK_PASSWORD") or "").strip(),
+        "sender": primary["sender"],
+        "from_name": primary["from_name"],
+        "use_ssl": use_ssl,
+        "use_tls": (not use_ssl) and _env_flag("SMTP_FALLBACK_TLS", False),
+        "use_auth": use_auth,
+        "tls_verify": primary["tls_verify"],
+        "force_ipv4": False,
+    }
+
+
 def frontend_base_url(request=None) -> str:
     configured = (os.getenv("PUBLIC_APP_URL") or os.getenv("FRONTEND_URL") or "").strip().rstrip("/")
     if configured:
@@ -226,14 +256,57 @@ class _SMTP(smtplib.SMTP):
         return _ipv4_socket(host, port, timeout)
 
 
-def send_email(to_addr: str, subject: str, text_body: str, html_body: str | None = None) -> None:
-    settings = smtp_settings()
+def _smtp_context(settings: dict) -> ssl.SSLContext:
+    context = ssl.create_default_context()
+    if not settings["tls_verify"]:
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+    return context
+
+
+def _deliver_via(settings: dict, message: EmailMessage, to_addr: str) -> None:
     if settings["use_auth"]:
         if not settings["user"]:
             raise RuntimeError("Не задан ящик SMTP_USER (нужен при SMTP_AUTH=1)")
         if not settings["password"]:
             raise RuntimeError("Не задан пароль SMTP_PASSWORD или PassForDRC_mail.txt")
 
+    host = settings["host"]
+    port = int(settings["port"])
+    timeout = float(os.getenv("SMTP_TIMEOUT") or "15")
+    helo = (os.getenv("SMTP_HELO") or "drc.ao-nk.ru").strip()
+    context = _smtp_context(settings)
+    started = time.monotonic()
+    force_ipv4 = bool(settings.get("force_ipv4"))
+    try:
+        if settings["use_ssl"]:
+            client_cls = _SMTP_SSL if force_ipv4 else smtplib.SMTP_SSL
+            with client_cls(host, port, local_hostname=helo, timeout=timeout, context=context) as server:
+                if settings["use_auth"]:
+                    server.login(settings["user"], settings["password"])
+                server.send_message(message, from_addr=settings["sender"], to_addrs=[to_addr])
+        else:
+            client_cls = _SMTP if force_ipv4 else smtplib.SMTP
+            with client_cls(host, port, local_hostname=helo, timeout=timeout) as server:
+                if settings["use_tls"]:
+                    server.starttls(context=context)
+                if settings["use_auth"]:
+                    server.login(settings["user"], settings["password"])
+                server.send_message(message, from_addr=settings["sender"], to_addrs=[to_addr])
+    except smtplib.SMTPAuthenticationError as exc:
+        raise RuntimeError(
+            "SMTP отклонил вход. Проверьте SMTP_USER/SMTP_PASSWORD "
+            "или отправку без auth (SMTP_AUTH=0) во внутренней сети."
+        ) from exc
+    print(
+        f"SMTP sent to {to_addr} via {host}:{port} "
+        f"auth={int(settings['use_auth'])} in {time.monotonic() - started:.1f}s"
+    )
+
+
+def send_email(to_addr: str, subject: str, text_body: str, html_body: str | None = None) -> None:
+    settings = smtp_settings()
+    settings["force_ipv4"] = True
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = f'{settings["from_name"]} <{settings["sender"]}>'
@@ -242,39 +315,22 @@ def send_email(to_addr: str, subject: str, text_body: str, html_body: str | None
     if html_body:
         message.add_alternative(html_body, subtype="html")
 
-    context = ssl.create_default_context()
-    if not settings["tls_verify"]:
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
-
-    port = settings["port"]
-    host = settings["host"]
-    timeout = float(os.getenv("SMTP_TIMEOUT") or "15")
-    started = time.monotonic()
     try:
-        if settings["use_ssl"]:
-            with _SMTP_SSL(host, port, timeout=timeout, context=context) as server:
-                if settings["use_auth"]:
-                    server.login(settings["user"], settings["password"])
-                server.send_message(message)
-        else:
-            with _SMTP(host, port, timeout=timeout) as server:
-                if settings["use_tls"]:
-                    server.starttls(context=context)
-                if settings["use_auth"]:
-                    server.login(settings["user"], settings["password"])
-                server.send_message(message)
-        print(
-            f"SMTP sent to {to_addr} via {host}:{port} "
-            f"auth={int(settings['use_auth'])} in {time.monotonic() - started:.1f}s"
-        )
-    except smtplib.SMTPAuthenticationError as exc:
-        raise RuntimeError(
-            "SMTP отклонил вход. Проверьте SMTP_USER/SMTP_PASSWORD "
-            "или отправку без auth (SMTP_AUTH=0) во внутренней сети."
-        ) from exc
-    except Exception as exc:
-        raise RuntimeError(f"Не удалось отправить письмо через {host}:{port}: {exc}") from exc
+        _deliver_via(settings, message, to_addr)
+        return
+    except Exception as primary_exc:
+        primary_error = f"{settings['host']}:{settings['port']}: {primary_exc}"
+        fallback = fallback_smtp_settings(settings)
+        if fallback is None:
+            raise RuntimeError(f"Не удалось отправить письмо через {primary_error}") from primary_exc
+        print(f"SMTP primary failed for {to_addr}: {primary_error}; retry {fallback['host']}:{fallback['port']}")
+        try:
+            _deliver_via(fallback, message, to_addr)
+        except Exception as fallback_exc:
+            raise RuntimeError(
+                "Не удалось отправить письмо через "
+                f"{primary_error} | {fallback['host']}:{fallback['port']}: {fallback_exc}"
+            ) from fallback_exc
 
 
 def send_collaboration_invite_email(

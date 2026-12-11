@@ -411,7 +411,7 @@ def warm_level_matrix_cache() -> None:
     ensure_admin_credentials()
     _ensure_competence_public_code_column()
     try:
-        data = load_matrix(force_refresh=True)
+        data = load_matrix(force_refresh=False)
         structured = load_structured_matrix(force_refresh=False)
         print(
             f"Level matrix: {data.get('paragraph_count', 0)} paragraphs, "
@@ -906,14 +906,13 @@ def _send_collaboration_invite_safe(
 
 
 def _queue_invite(
-    background_tasks: BackgroundTasks,
     user: User,
     password: str | None,
     request: Request,
 ) -> None:
     raw_token = issue_confirm_token(user)
     confirm_url = confirmation_link(frontend_base_url(request), raw_token)
-    background_tasks.add_task(_send_invite_safe, user.email, password, confirm_url)
+    send_invite_email(user.email, password, confirm_url)
 
 
 @app.post("/users")
@@ -938,7 +937,7 @@ async def create_user(
             data.middle_name or "",
             data.organization,
         )
-        _queue_invite(background_tasks, user, password, request)
+        _queue_invite(user, password, request)
         session.commit()
         session.refresh(user)
         return _serialize_user(user)
@@ -972,7 +971,7 @@ async def register_user(
             session, email, password, role, True, False,
             last_name, first_name, middle_name, organization,
         )
-        _queue_invite(background_tasks, user, password, request)
+        _queue_invite(user, password, request)
         session.commit()
         session.refresh(user)
         return {"message": "User created", "email": user.email, **_serialize_user(user)}
@@ -1002,7 +1001,7 @@ async def signup_user(data: UserSignup, request: Request, background_tasks: Back
             data.middle_name or "",
             data.organization,
         )
-        _queue_invite(background_tasks, user, None, request)
+        _queue_invite(user, None, request)
         session.commit()
         return {
             "ok": True,
@@ -1115,12 +1114,17 @@ async def resend_invite(
             raise HTTPException(404, "Пользователь не найден")
         if is_email_confirmed(user):
             raise HTTPException(400, "Email уже подтверждён")
-        _queue_invite(background_tasks, user, None, request)
+        password = generate_user_password()
+        user.hashed_password = get_password_hash(password)
+        _queue_invite(user, password, request)
         session.commit()
         return _serialize_user(user)
     except HTTPException:
         session.rollback()
         raise
+    except Exception as exc:
+        session.rollback()
+        raise HTTPException(status_code=502, detail=str(exc) or "Не удалось отправить письмо")
     finally:
         session.close()
 
@@ -1722,19 +1726,6 @@ async def standards_by_okso(
                     values.extend(extract_okso_codes_from_text(str(blob)))
                     values.append(str(blob))
             add_match(standard_id, values)
-
-        # Коды ОКСО часто остаются только в XML/HTML (2.20.03.01), а в JSON
-        # поле пустое — после нормализации gf.code до буквы ОТФ LIKE по code их больше не находит.
-        source_filters = []
-        for needle in needles:
-            pattern = f"%{needle}%"
-            source_filters.append(StandardRaw.source_html.like(pattern))
-            source_filters.append(StandardRaw.source_xml.like(pattern))
-        if source_filters:
-            for (standard_id,) in (
-                session.query(StandardRaw.id).filter(or_(*source_filters)).all()
-            ):
-                add_match(standard_id, [fgos_code])
 
         if not matched:
             return []
